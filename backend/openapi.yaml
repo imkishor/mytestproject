@@ -1,0 +1,785 @@
+openapi: 3.0.3
+info:
+  title: Multi-Context File Upload API
+  description: Banking platform file upload API supporting payment and beneficiary document workflows with context-specific validation and processing
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: api-support@bank.com
+servers:
+  - url: https://api.bank.com/v1
+    description: Production server
+  - url: https://api-staging.bank.com/v1
+    description: Staging server
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+security:
+  - bearerAuth: []
+paths:
+  /uploads/payment/{paymentId}/documents:
+    post:
+      tags:
+        - Payment File Upload
+      summary: Upload payment-related documents
+      description: Upload documents for payment processing with payment-specific validation rules
+      operationId: uploadPaymentDocuments
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          description: Unique identifier for the payment
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Payment document file
+                documentType:
+                  type: string
+                  enum: [invoice, receipt, authorization, supporting_document]
+                  description: Type of payment document
+                description:
+                  type: string
+                  maxLength: 500
+                  description: Optional document description
+              required: [file, documentType]
+      responses:
+        '201':
+          description: Document uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileUploadResponse'
+        '400':
+          description: Bad request - validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Virus detected or file processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Payment File Upload
+      summary: Get payment documents
+      description: Retrieve list of documents uploaded for a payment
+      operationId: getPaymentDocuments
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          description: Unique identifier for the payment
+          schema:
+            type: string
+            format: uuid
+        - name: documentType
+          in: query
+          required: false
+          description: Filter by document type
+          schema:
+            type: string
+            enum: [invoice, receipt, authorization, supporting_document]
+      responses:
+        '200':
+          description: Documents retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentInfo'
+        '404':
+          description: Payment not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /uploads/beneficiary/{beneficiaryId}/documents:
+    post:
+      tags:
+        - Beneficiary File Upload
+      summary: Upload beneficiary-related documents
+      description: Upload documents for beneficiary verification with beneficiary-specific validation rules
+      operationId: uploadBeneficiaryDocuments
+      parameters:
+        - name: beneficiaryId
+          in: path
+          required: true
+          description: Unique identifier for the beneficiary
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Beneficiary document file
+                documentType:
+                  type: string
+                  enum: [identity_proof, address_proof, bank_statement, tax_document, kyc_document]
+                  description: Type of beneficiary document
+                description:
+                  type: string
+                  maxLength: 500
+                  description: Optional document description
+                expiryDate:
+                  type: string
+                  format: date
+                  description: Document expiry date (if applicable)
+              required: [file, documentType]
+      responses:
+        '201':
+          description: Document uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileUploadResponse'
+        '400':
+          description: Bad request - validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Beneficiary not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Unsupported media type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Virus detected or file processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Beneficiary File Upload
+      summary: Get beneficiary documents
+      description: Retrieve list of documents uploaded for a beneficiary
+      operationId: getBeneficiaryDocuments
+      parameters:
+        - name: beneficiaryId
+          in: path
+          required: true
+          description: Unique identifier for the beneficiary
+          schema:
+            type: string
+            format: uuid
+        - name: documentType
+          in: query
+          required: false
+          description: Filter by document type
+          schema:
+            type: string
+            enum: [identity_proof, address_proof, bank_statement, tax_document, kyc_document]
+        - name: status
+          in: query
+          required: false
+          description: Filter by verification status
+          schema:
+            type: string
+            enum: [pending, approved, rejected, expired]
+      responses:
+        '200':
+          description: Documents retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentInfo'
+        '404':
+          description: Beneficiary not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /uploads/{documentId}:
+    get:
+      tags:
+        - File Management
+      summary: Download document
+      description: Download a specific document by its ID
+      operationId: downloadDocument
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          description: Unique identifier for the document
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Document downloaded successfully
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+        - File Management
+      summary: Delete document
+      description: Delete a specific document by its ID
+      operationId: deleteDocument
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          description: Unique identifier for the document
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Document deleted successfully
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /uploads/{documentId}/status:
+    get:
+      tags:
+        - File Management
+      summary: Get document processing status
+      description: Check the processing status of an uploaded document
+      operationId: getDocumentStatus
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          description: Unique identifier for the document
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Document status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentStatus'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /uploads/config/{context}:
+    get:
+      tags:
+        - Configuration
+      summary: Get upload configuration
+      description: Get context-specific upload configuration including file size limits, allowed formats, etc.
+      operationId: getUploadConfig
+      parameters:
+        - name: context
+          in: path
+          required: true
+          description: Upload context (payment or beneficiary)
+          schema:
+            type: string
+            enum: [payment, beneficiary]
+      responses:
+        '200':
+          description: Configuration retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadConfig'
+        '400':
+          description: Invalid context
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /uploads/audit:
+    get:
+      tags:
+        - Audit
+      summary: Get upload audit logs
+      description: Retrieve audit logs for file upload activities
+      operationId: getUploadAuditLogs
+      parameters:
+        - name: contextType
+          in: query
+          required: false
+          description: Filter by context type
+          schema:
+            type: string
+            enum: [payment, beneficiary]
+        - name: contextId
+          in: query
+          required: false
+          description: Filter by context ID
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: query
+          required: false
+          description: Filter by user ID
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          required: false
+          description: Start date for filtering
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          required: false
+          description: End date for filtering
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          required: false
+          description: Page size for pagination
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Audit logs retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogResponse'
+        '403':
+          description: Access denied - insufficient audit permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    FileUploadResponse:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
+          description: Unique identifier for the uploaded document
+        fileName:
+          type: string
+          description: Original file name
+        fileSize:
+          type: integer
+          format: int64
+          description: File size in bytes
+        contentType:
+          type: string
+          description: MIME type of the uploaded file
+        contextType:
+          type: string
+          enum: [payment, beneficiary]
+          description: Context type for the upload
+        contextId:
+          type: string
+          format: uuid
+          description: Context identifier (payment ID or beneficiary ID)
+        documentType:
+          type: string
+          description: Type of document uploaded
+        status:
+          type: string
+          enum: [uploading, processing, completed, failed]
+          description: Current processing status
+        uploadedAt:
+          type: string
+          format: date-time
+          description: Upload timestamp
+        uploadedBy:
+          type: string
+          description: User who uploaded the file
+        virusScanStatus:
+          type: string
+          enum: [pending, clean, infected, failed]
+          description: Virus scan status
+      required: [documentId, fileName, fileSize, contentType, contextType, contextId, documentType, status, uploadedAt, uploadedBy]
+
+    DocumentInfo:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
+          description: Unique identifier for the document
+        fileName:
+          type: string
+          description: Original file name
+        fileSize:
+          type: integer
+          format: int64
+          description: File size in bytes
+        contentType:
+          type: string
+          description: MIME type of the file
+        documentType:
+          type: string
+          description: Type of document
+        description:
+          type: string
+          description: Document description
+        status:
+          type: string
+          enum: [pending, approved, rejected, expired]
+          description: Document verification status
+        uploadedAt:
+          type: string
+          format: date-time
+          description: Upload timestamp
+        uploadedBy:
+          type: string
+          description: User who uploaded the file
+        expiryDate:
+          type: string
+          format: date
+          description: Document expiry date (if applicable)
+        virusScanStatus:
+          type: string
+          enum: [pending, clean, infected, failed]
+          description: Virus scan status
+      required: [documentId, fileName, fileSize, contentType, documentType, status, uploadedAt, uploadedBy]
+
+    DocumentStatus:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
+          description: Unique identifier for the document
+        processingStatus:
+          type: string
+          enum: [uploading, processing, completed, failed]
+          description: Current processing status
+        virusScanStatus:
+          type: string
+          enum: [pending, clean, infected, failed]
+          description: Virus scan status
+        verificationStatus:
+          type: string
+          enum: [pending, approved, rejected, expired]
+          description: Document verification status
+        processingProgress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Processing progress percentage
+        lastUpdated:
+          type: string
+          format: date-time
+          description: Last status update timestamp
+        messages:
+          type: array
+          items:
+            type: string
+          description: Status messages or error details
+      required: [documentId, processingStatus, virusScanStatus, verificationStatus, processingProgress, lastUpdated]
+
+    UploadConfig:
+      type: object
+      properties:
+        context:
+          type: string
+          enum: [payment, beneficiary]
+          description: Upload context
+        maxFileSize:
+          type: integer
+          format: int64
+          description: Maximum file size in bytes
+        allowedMimeTypes:
+          type: array
+          items:
+            type: string
+          description: List of allowed MIME types
+        allowedExtensions:
+          type: array
+          items:
+            type: string
+          description: List of allowed file extensions
+        allowedDocumentTypes:
+          type: array
+          items:
+            type: string
+          description: List of allowed document types for this context
+        virusScanEnabled:
+          type: boolean
+          description: Whether virus scanning is enabled
+        encryptionEnabled:
+          type: boolean
+          description: Whether files are encrypted at rest
+        retentionPeriodDays:
+          type: integer
+          description: File retention period in days
+      required: [context, maxFileSize, allowedMimeTypes, allowedExtensions, allowedDocumentTypes, virusScanEnabled, encryptionEnabled, retentionPeriodDays]
+
+    AuditLogResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogEntry'
+        pageable:
+          $ref: '#/components/schemas/Pageable'
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+      required: [content, pageable, totalElements, totalPages, size, number]
+
+    AuditLogEntry:
+      type: object
+      properties:
+        auditId:
+          type: string
+          format: uuid
+          description: Unique identifier for the audit entry
+        documentId:
+          type: string
+          format: uuid
+          description: Document identifier
+        contextType:
+          type: string
+          enum: [payment, beneficiary]
+          description: Context type
+        contextId:
+          type: string
+          format: uuid
+          description: Context identifier
+        action:
+          type: string
+          enum: [upload, download, delete, view, approve, reject]
+          description: Action performed
+        userId:
+          type: string
+          description: User who performed the action
+        timestamp:
+          type: string
+          format: date-time
+          description: Action timestamp
+        ipAddress:
+          type: string
+          description: IP address of the user
+        userAgent:
+          type: string
+          description: User agent string
+        details:
+          type: object
+          description: Additional action details
+      required: [auditId, contextType, contextId, action, userId, timestamp, ipAddress]
+
+    Pageable:
+      type: object
+      properties:
+        sort:
+          $ref: '#/components/schemas/Sort'
+        offset:
+          type: integer
+          format: int64
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        paged:
+          type: boolean
+        unpaged:
+          type: boolean
+
+    Sort:
+      type: object
+      properties:
+        empty:
+          type: boolean
+        sorted:
+          type: boolean
+        unsorted:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        timestamp:
+          type: string
+          format: date-time
+          description: Error timestamp
+        path:
+          type: string
+          description: Request path that caused the error
+        details:
+          type: object
+          description: Additional error details
+        validationErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          description: Field validation errors
+      required: [error, message, timestamp, path]
+
+    ValidationError:
+      type: object
+      properties:
+        field:
+          type: string
+          description: Field name that failed validation
+        rejectedValue:
+          type: string
+          description: Value that was rejected
+        message:
+          type: string
+          description: Validation error message
+      required: [field, message]
+
+tags:
+  - name: Payment File Upload
+    description: File upload operations for payment documents
+  - name: Beneficiary File Upload
+    description: File upload operations for beneficiary documents
+  - name: File Management
+    description: General file management operations
+  - name: Configuration
+    description: Upload configuration endpoints
+  - name: Audit
+    description: Audit and logging endpoints

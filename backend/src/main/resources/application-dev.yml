@@ -1,0 +1,65 @@
+# Development Environment Configuration
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fileupload_dev
+    username: fileupload_dev
+    password: fileupload_dev
+  
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        generate_statistics: true
+
+  # Development File Upload Settings
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 15MB
+
+server:
+  port: 8080
+
+# Development Logging
+logging:
+  level:
+    com.bank.fileupload: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# Development Application Configuration
+app:
+  file-storage:
+    base-path: ./dev-storage
+    encryption-enabled: false
+    
+  upload:
+    payment:
+      max-file-size: 5MB
+    beneficiary:
+      max-file-size: 3MB
+      
+  virus-scan:
+    enabled: false
+    
+  security:
+    jwt:
+      secret: devSecretKey123456789012345678901234567890
+      expiration: 3600000 # 1 hour for development
+    cors:
+      allowed-origins: http://localhost:3000,http://localhost:3001,http://localhost:8080
+
+# Enable all actuator endpoints for development
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
