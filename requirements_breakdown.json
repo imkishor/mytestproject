@@ -1,0 +1,104 @@
+{
+  "epicId": "12cae740-cf66-40d2-8a93-0e63b74e33c0",
+  "epicKey": "BANK-001",
+  "epicSummary": "Banking Account Data Management and Customer Services Platform",
+  "epicDescription": "This epic delivers a comprehensive banking platform that enables customers to access unified account information across multiple banking systems while providing operational staff with enhanced data management, reporting, and customer service capabilities. The platform includes secure data integration, multi-format reporting, online statement processing, and optimized system performance for handling financial transactions and account operations.",
+  "owner": "Banking Platform Team",
+  "status": "In Progress",
+  "sections": {
+    "frontend": {
+      "functional_requirements": "Provide users with an intuitive interface to view report data size information before export, display export progress indicators, and manage export templates with clear data scope visibility. Enable users to understand the volume of data being exported through readable size representations.",
+      "technical_requirements": "Implement using React 18 with TypeScript for type safety. Use Material-UI or Ant Design for consistent UI components. Integrate with backend APIs to fetch report size information. Implement real-time data size calculation display and export progress tracking. Ensure responsive design for desktop and mobile access.",
+      "devops_requirements": "Set up CI/CD pipeline using GitHub Actions for automated testing and deployment. Dockerize the frontend application and deploy to Kubernetes cluster. Configure Nginx for static file serving and reverse proxy. Implement monitoring with Prometheus and Grafana for frontend performance metrics.",
+      "stories": [
+        {
+          "storyId": "BANK-FE-001",
+          "summary": "Display Report Data Size Information UI Component",
+          "description": "Create a React component that displays the total number of rows available for export in a readable string format. The component should show data size information before users initiate export operations.",
+          "assignee": "Frontend Developer",
+          "status": "To Do",
+          "storyPoints": 3,
+          "priority": "High",
+          "labels": ["UI", "React", "Export", "Data Display"]
+        },
+        {
+          "storyId": "BANK-FE-002",
+          "summary": "Implement Export Template Selection Interface",
+          "description": "Build an interface for users to select export templates and view associated data size information. Include validation and user feedback for template selection process.",
+          "assignee": "Frontend Developer",
+          "status": "To Do",
+          "storyPoints": 5,
+          "priority": "Medium",
+          "labels": ["UI", "Templates", "User Experience"]
+        },
+        {
+          "storyId": "BANK-FE-003",
+          "summary": "Create Export Progress and Size Tracking Dashboard",
+          "description": "Develop a dashboard component that shows real-time export progress, data size being processed, and completion status with appropriate loading states and error handling.",
+          "assignee": "Frontend Developer",
+          "status": "To Do",
+          "storyPoints": 4,
+          "priority": "Medium",
+          "labels": ["Dashboard", "Progress Tracking", "Real-time"]
+        }
+      ]
+    },
+    "backend": {
+      "functional_requirements": "Provide robust APIs for calculating and returning report data size information, manage export template processing, and handle report data retrieval with accurate row counting. Ensure data size calculations are performed efficiently and reflect current report content accurately.",
+      "technical_requirements": "Enhance existing Java Spring Boot services to include data size calculation methods. Implement caching using Redis for frequently accessed report size data. Add comprehensive error handling and logging. Ensure thread-safe operations for concurrent report processing. Integrate with existing ExportTemplateInfo class and extend functionality.",
+      "devops_requirements": "Automate build and deployment using Maven and GitHub Actions. Containerize services with Docker and deploy to Kubernetes with Helm charts. Set up monitoring with Prometheus for API performance metrics, database connection pooling, and memory usage. Configure alerts for high memory usage during large report processing.",
+      "stories": [
+        {
+          "storyId": "BANK-BE-001",
+          "summary": "Enhance ExportTemplateInfo Class with Size Calculation",
+          "description": "Modify the existing ExportTemplateInfo class to improve the getSize() method implementation. Ensure accurate row counting from report.getRowItems().size() and add validation for null safety and performance optimization.",
+          "assignee": "Backend Developer",
+          "status": "In Progress",
+          "storyPoints": 2,
+          "priority": "High",
+          "labels": ["Java", "Core Logic", "Enhancement"]
+        },
+        {
+          "storyId": "BANK-BE-002",
+          "summary": "Create Report Size Information API Endpoint",
+          "description": "Develop REST API endpoint /api/v1/reports/{reportId}/size to return report data size information. Include proper error handling, authentication, and response formatting for frontend consumption.",
+          "assignee": "Backend Developer",
+          "status": "To Do",
+          "storyPoints": 5,
+          "priority": "High",
+          "labels": ["API", "Spring Boot", "REST"]
+        },
+        {
+          "storyId": "BANK-BE-003",
+          "summary": "Implement Caching for Report Size Data",
+          "description": "Add Redis caching layer for report size calculations to improve performance for frequently accessed reports. Implement cache invalidation strategy when report data changes.",
+          "assignee": "Backend Developer",
+          "status": "To Do",
+          "storyPoints": 4,
+          "priority": "Medium",
+          "labels": ["Performance", "Caching", "Redis"]
+        },
+        {
+          "storyId": "BANK-BE-004",
+          "summary": "Add Export Template Processing Service",
+          "description": "Create a service layer to handle export template processing with size validation, user session management, and proper error handling. Integrate with existing ExportTemplateInfo functionality.",
+          "assignee": "Backend Developer",
+          "status": "To Do",
+          "storyPoints": 6,
+          "priority": "Medium",
+          "labels": ["Service Layer", "Business Logic", "Templates"]
+        },
+        {
+          "storyId": "BANK-BE-005",
+          "summary": "Implement Report Data Validation and Security",
+          "description": "Add comprehensive validation for report data access, ensure proper user authorization for report size information, and implement security measures for sensitive banking data.",
+          "assignee": "Backend Developer",
+          "status": "To Do",
+          "storyPoints": 5,
+          "priority": "High",
+          "labels": ["Security", "Validation", "Authorization"]
+        }
+      ]
+    }
+  }
+}
