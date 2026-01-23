@@ -1,0 +1,776 @@
+openapi: 3.0.3
+info:
+  title: Banking Application Message API
+  description: Standardized JSON-based API communication patterns for banking application message handling and data exchange
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: api-support@bank.com
+servers:
+  - url: https://api.bank.com/v1
+    description: Production server
+  - url: https://staging-api.bank.com/v1
+    description: Staging server
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+paths:
+  /messages:
+    post:
+      tags:
+        - Message Management
+      summary: Create a new message response
+      description: Creates a standardized message for various operation types including authentication, authorization, validation, and confirmations
+      operationId: createMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMessageRequest'
+            examples:
+              authentication_success:
+                summary: Authentication success message
+                value:
+                  type: AUTHENTICATION
+                  severity: SUCCESS
+                  operation: LOGIN
+                  title: Login Successful
+                  content: User has been successfully authenticated
+                  userId: 123e4567-e89b-12d3-a456-426614174001
+                  correlationId: 550e8400-e29b-41d4-a716-446655440001
+              validation_error:
+                summary: Validation error message
+                value:
+                  type: VALIDATION
+                  severity: ERROR
+                  operation: PROFILE_UPDATE
+                  title: Validation Error
+                  content: Email format is invalid
+                  userId: 123e4567-e89b-12d3-a456-426614174002
+      responses:
+        '201':
+          description: Message created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              examples:
+                success_response:
+                  summary: Successful message creation
+                  value:
+                    id: 550e8400-e29b-41d4-a716-446655440001
+                    type: AUTHENTICATION
+                    severity: SUCCESS
+                    operation: LOGIN
+                    title: Login Successful
+                    content: User has been successfully authenticated
+                    userId: 123e4567-e89b-12d3-a456-426614174001
+                    correlationId: 550e8400-e29b-41d4-a716-446655440001
+                    timestamp: '2024-01-15T10:30:00.000Z'
+                    status: ACTIVE
+        '400':
+          description: Bad request - Invalid message data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden - Insufficient permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Message Management
+      summary: Retrieve messages
+      description: Retrieves messages with optional filtering by type, severity, and operation
+      operationId: getMessages
+      parameters:
+        - name: type
+          in: query
+          description: Filter by message type
+          schema:
+            $ref: '#/components/schemas/MessageType'
+        - name: severity
+          in: query
+          description: Filter by severity level
+          schema:
+            $ref: '#/components/schemas/SeverityLevel'
+        - name: operation
+          in: query
+          description: Filter by operation type
+          schema:
+            $ref: '#/components/schemas/OperationType'
+        - name: page
+          in: query
+          description: Page number for pagination
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Number of messages per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Messages retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageListResponse'
+        '400':
+          description: Bad request - Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /messages/{messageId}:
+    get:
+      tags:
+        - Message Management
+      summary: Get message by ID
+      description: Retrieves a specific message by its unique identifier
+      operationId: getMessageById
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          description: Unique identifier of the message
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Message retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '404':
+          description: Message not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized - Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /messages/factory/authentication:
+    post:
+      tags:
+        - Message Factory
+      summary: Create standardized authentication message
+      description: Creates a standardized authentication response message using the message factory pattern
+      operationId: createAuthenticationMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthenticationMessageRequest'
+            examples:
+              success_auth:
+                summary: Successful authentication
+                value:
+                  authenticationResult: SUCCESS
+                  username: john.doe
+                  ipAddress: 192.168.1.100
+              failed_auth:
+                summary: Failed authentication
+                value:
+                  authenticationResult: FAILURE
+                  username: jane.smith
+                  failureReason: Invalid credentials
+                  attemptCount: 3
+                  ipAddress: 192.168.1.101
+      responses:
+        '201':
+          description: Authentication message created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Bad request - Invalid authentication data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /messages/factory/authorization:
+    post:
+      tags:
+        - Message Factory
+      summary: Create standardized authorization message
+      description: Creates a standardized authorization response message using the message factory pattern
+      operationId: createAuthorizationMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorizationMessageRequest'
+            examples:
+              granted_access:
+                summary: Access granted
+                value:
+                  authorizationResult: GRANTED
+                  resource: account:1234567890
+                  action: transfer
+                  userId: 123e4567-e89b-12d3-a456-426614174001
+                  requiredPermissions:
+                    - TRANSFER_FUNDS
+                    - ACCOUNT_ACCESS
+      responses:
+        '201':
+          description: Authorization message created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Bad request - Invalid authorization data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /messages/factory/validation:
+    post:
+      tags:
+        - Message Factory
+      summary: Create standardized validation message
+      description: Creates a standardized validation error message using the message factory pattern
+      operationId: createValidationMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidationMessageRequest'
+            examples:
+              email_validation:
+                summary: Email validation error
+                value:
+                  fieldName: email
+                  validationErrors:
+                    - errorCode: EMAIL_INVALID
+                      errorMessage: Invalid email format
+                      rejectedValue: invalid-email
+                  formId: user-profile-form
+      responses:
+        '201':
+          description: Validation message created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Bad request - Invalid validation data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /messages/factory/operation-confirmation:
+    post:
+      tags:
+        - Message Factory
+      summary: Create standardized operation confirmation message
+      description: Creates a standardized operation confirmation message using the message factory pattern
+      operationId: createOperationConfirmationMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OperationConfirmationMessageRequest'
+            examples:
+              transfer_completed:
+                summary: Transfer completed
+                value:
+                  operationId: 789e0123-e89b-12d3-a456-426614174001
+                  operationType: TRANSFER
+                  status: COMPLETED
+                  amount: 1500.00
+                  currency: USD
+                  accountNumber: '1234567890'
+                  referenceNumber: TXN-2024-001
+      responses:
+        '201':
+          description: Operation confirmation message created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Bad request - Invalid operation data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /messages/entity-state:
+    post:
+      tags:
+        - Entity State
+      summary: Create entity state notification message
+      description: Creates a message to notify about entity state changes in the banking system
+      operationId: createEntityStateMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntityStateMessageRequest'
+            examples:
+              account_activated:
+                summary: Account activated
+                value:
+                  entityType: ACCOUNT
+                  entityId: 123e4567-e89b-12d3-a456-426614174001
+                  previousState: PENDING
+                  newState: ACTIVE
+                  stateChange: Account status updated to active
+                  changeReason: KYC verification completed
+                  changedBy: 456e7890-e89b-12d3-a456-426614174002
+      responses:
+        '201':
+          description: Entity state message created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          description: Bad request - Invalid entity state data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    MessageType:
+      type: string
+      enum:
+        - AUTHENTICATION
+        - AUTHORIZATION
+        - VALIDATION
+        - OPERATION_CONFIRMATION
+        - ENTITY_STATE_NOTIFICATION
+        - SYSTEM_NOTIFICATION
+        - USER_NOTIFICATION
+      description: Type of message being created or retrieved
+    SeverityLevel:
+      type: string
+      enum:
+        - INFO
+        - SUCCESS
+        - WARNING
+        - ERROR
+        - CRITICAL
+      description: Severity level of the message
+    OperationType:
+      type: string
+      enum:
+        - ACCOUNT_CREATION
+        - ACCOUNT_UPDATE
+        - TRANSACTION_PROCESSING
+        - TRANSFER
+        - PAYMENT
+        - LOGIN
+        - LOGOUT
+        - PASSWORD_CHANGE
+        - PROFILE_UPDATE
+        - BALANCE_INQUIRY
+        - STATEMENT_GENERATION
+      description: Type of operation that triggered the message
+    CreateMessageRequest:
+      type: object
+      required:
+        - type
+        - severity
+        - operation
+        - content
+        - title
+      properties:
+        type:
+          $ref: '#/components/schemas/MessageType'
+        severity:
+          $ref: '#/components/schemas/SeverityLevel'
+        operation:
+          $ref: '#/components/schemas/OperationType'
+        title:
+          type: string
+          maxLength: 200
+          description: Brief title of the message
+        content:
+          type: string
+          maxLength: 1000
+          description: Detailed message content
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional metadata associated with the message
+        userId:
+          type: string
+          format: uuid
+          description: ID of the user associated with the message
+        sessionId:
+          type: string
+          description: Session ID associated with the message
+        correlationId:
+          type: string
+          format: uuid
+          description: Correlation ID for tracking related messages
+    MessageResponse:
+      type: object
+      required:
+        - id
+        - type
+        - severity
+        - operation
+        - title
+        - content
+        - timestamp
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the message
+        type:
+          $ref: '#/components/schemas/MessageType'
+        severity:
+          $ref: '#/components/schemas/SeverityLevel'
+        operation:
+          $ref: '#/components/schemas/OperationType'
+        title:
+          type: string
+          description: Brief title of the message
+        content:
+          type: string
+          description: Detailed message content
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional metadata associated with the message
+        userId:
+          type: string
+          format: uuid
+          description: ID of the user associated with the message
+        sessionId:
+          type: string
+          description: Session ID associated with the message
+        correlationId:
+          type: string
+          format: uuid
+          description: Correlation ID for tracking related messages
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp when the message was created
+        status:
+          type: string
+          enum:
+            - ACTIVE
+            - EXPIRED
+            - ACKNOWLEDGED
+            - DISMISSED
+          description: Current status of the message
+    MessageListResponse:
+      type: object
+      required:
+        - messages
+        - totalElements
+        - totalPages
+        - currentPage
+        - pageSize
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageResponse'
+        totalElements:
+          type: integer
+          description: Total number of messages available
+        totalPages:
+          type: integer
+          description: Total number of pages available
+        currentPage:
+          type: integer
+          description: Current page number
+        pageSize:
+          type: integer
+          description: Number of messages per page
+    AuthenticationMessageRequest:
+      type: object
+      required:
+        - authenticationResult
+        - username
+      properties:
+        authenticationResult:
+          type: string
+          enum:
+            - SUCCESS
+            - FAILURE
+            - LOCKED
+            - EXPIRED
+        username:
+          type: string
+          maxLength: 100
+        failureReason:
+          type: string
+          maxLength: 500
+        attemptCount:
+          type: integer
+          minimum: 0
+        ipAddress:
+          type: string
+          format: ipv4
+    AuthorizationMessageRequest:
+      type: object
+      required:
+        - authorizationResult
+        - resource
+        - action
+      properties:
+        authorizationResult:
+          type: string
+          enum:
+            - GRANTED
+            - DENIED
+            - INSUFFICIENT_PRIVILEGES
+        resource:
+          type: string
+          maxLength: 200
+        action:
+          type: string
+          maxLength: 100
+        userId:
+          type: string
+          format: uuid
+        requiredPermissions:
+          type: array
+          items:
+            type: string
+    ValidationMessageRequest:
+      type: object
+      required:
+        - validationErrors
+        - fieldName
+      properties:
+        fieldName:
+          type: string
+          maxLength: 100
+        validationErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              errorCode:
+                type: string
+              errorMessage:
+                type: string
+              rejectedValue:
+                type: string
+            required:
+              - errorCode
+              - errorMessage
+        formId:
+          type: string
+    OperationConfirmationMessageRequest:
+      type: object
+      required:
+        - operationId
+        - operationType
+        - status
+      properties:
+        operationId:
+          type: string
+          format: uuid
+        operationType:
+          $ref: '#/components/schemas/OperationType'
+        status:
+          type: string
+          enum:
+            - COMPLETED
+            - FAILED
+            - PENDING
+            - CANCELLED
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+        accountNumber:
+          type: string
+        referenceNumber:
+          type: string
+    EntityStateMessageRequest:
+      type: object
+      required:
+        - entityType
+        - entityId
+        - stateChange
+        - newState
+      properties:
+        entityType:
+          type: string
+          enum:
+            - ACCOUNT
+            - TRANSACTION
+            - USER
+            - CARD
+            - LOAN
+          description: Type of entity that changed state
+        entityId:
+          type: string
+          format: uuid
+          description: Unique identifier of the entity
+        previousState:
+          type: string
+          maxLength: 50
+        newState:
+          type: string
+          maxLength: 50
+        stateChange:
+          type: string
+          maxLength: 200
+          description: Description of the state change
+        changeReason:
+          type: string
+          maxLength: 500
+        changedBy:
+          type: string
+          format: uuid
+          description: ID of the user who initiated the change
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+        - timestamp
+        - status
+      properties:
+        error:
+          type: string
+          description: Error code or type
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: string
+          description: Additional error details
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp when the error occurred
+        path:
+          type: string
+          description: API path that caused the error
+        status:
+          type: integer
+          description: HTTP status code
+        correlationId:
+          type: string
+          format: uuid
+          description: Unique identifier for tracking the error
+        validationErrors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+              rejectedValue:
+                type: string
+          description: Field-specific validation errors
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+security:
+  - bearerAuth: []
+  - apiKey: []
+tags:
+  - name: Message Management
+    description: Core message management operations
+  - name: Message Factory
+    description: Standardized message creation using factory patterns
+  - name: Entity State
+    description: Entity state change notifications
