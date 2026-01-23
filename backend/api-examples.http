@@ -1,0 +1,222 @@
+### Banking System API - Example Requests
+### Use this file with REST Client extensions in VS Code or IntelliJ IDEA
+
+### Variables
+@baseUrl = http://localhost:8080/api/v1
+@authToken = {{login.response.body.data.token}}
+
+### Health Check
+GET {{baseUrl}}/actuator/health
+Content-Type: application/json
+
+###
+
+### Application Info
+GET {{baseUrl}}/actuator/info
+Content-Type: application/json
+
+###
+
+### Login with admin user
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+###
+
+### Login with test user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "user123"
+}
+
+###
+
+### Login with invalid credentials (should fail)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrongpassword"
+}
+
+###
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Get all users (requires admin role)
+GET {{baseUrl}}/users
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Get users with pagination
+GET {{baseUrl}}/users?page=0&size=10&sortBy=username&sortDir=asc
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Create new user (requires admin role)
+POST {{baseUrl}}/users
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "username": "newuser",
+  "email": "newuser@example.com",
+  "password": "password123",
+  "firstName": "New",
+  "lastName": "User"
+}
+
+###
+
+### Create user with validation errors (missing required fields)
+POST {{baseUrl}}/users
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "username": "nu",
+  "email": "invalid-email",
+  "password": "123"
+}
+
+###
+
+### Create user with duplicate username (should conflict)
+POST {{baseUrl}}/users
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "email": "duplicate@example.com",
+  "password": "password123",
+  "firstName": "Duplicate",
+  "lastName": "User"
+}
+
+###
+
+### Get user by ID (replace with actual user ID)
+GET {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Get non-existent user (should return 404)
+GET {{baseUrl}}/users/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Update user (replace with actual user ID)
+PUT {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "email": "updated@example.com",
+  "firstName": "Updated",
+  "lastName": "Name"
+}
+
+###
+
+### Update user with validation errors
+PUT {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "email": "invalid-email-format",
+  "firstName": "This name is way too long to be accepted by the validation rules that limit the field to 50 characters"
+}
+
+###
+
+### Search users
+GET {{baseUrl}}/users/search?q=admin&page=0&size=10
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Delete user (replace with actual user ID)
+DELETE {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+###
+
+### Try to access protected endpoint without token (should return 401)
+GET {{baseUrl}}/users
+Content-Type: application/json
+
+###
+
+### Try to access protected endpoint with invalid token (should return 401)
+GET {{baseUrl}}/users
+Authorization: Bearer invalid-token
+Content-Type: application/json
+
+###
+
+### Try to create user without admin role (should return 403)
+# First login as regular user, then try to create user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "user123"
+}
+
+###
+
+### Refresh token
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "your-refresh-token-here"
+}
+
+###
+
+### Metrics endpoint
+GET {{baseUrl}}/actuator/metrics
+Content-Type: application/json
+
+###
+
+### Prometheus metrics
+GET {{baseUrl}}/actuator/prometheus
+Content-Type: text/plain
+
+###
+
+### OpenAPI documentation
+GET {{baseUrl}}/api-docs
+Content-Type: application/json
+
+###
